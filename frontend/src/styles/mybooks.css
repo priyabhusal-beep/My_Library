@@ -1,0 +1,271 @@
+.mybooks-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+.mybooks-content {
+  flex: 1;
+  margin-left: 250px;
+  margin-top: 70px;
+  padding: 30px;
+  background: #f9f9f9;
+}
+
+.mybooks-header {
+  margin-bottom: 40px;
+}
+
+.mybooks-header h1 {
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.mybooks-header p {
+  color: #999;
+  margin: 0;
+}
+
+.mybooks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 25px;
+}
+
+.mybook-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.mybook-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.mybook-cover {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  overflow: hidden;
+  background: #f5f5f5;
+}
+
+.mybook-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.status-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.status-badge.active {
+  background: #4caf50;
+  color: white;
+}
+
+.status-badge.overdue {
+  background: #ff9800;
+  color: white;
+}
+
+.status-badge.returned {
+  background: #9c9c9c;
+  color: white;
+}
+
+.mybook-info {
+  padding: 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.mybook-info h3 {
+  color: #333;
+  margin: 0 0 5px 0;
+  font-size: 1.1rem;
+}
+
+.mybook-info .author {
+  color: #999;
+  margin: 0 0 15px 0;
+  font-size: 0.9rem;
+}
+
+.book-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 15px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.date-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.date-item .label {
+  font-size: 0.8rem;
+  color: #999;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.date-item .value {
+  font-weight: 600;
+  color: #333;
+  font-size: 0.95rem;
+}
+
+.days-remaining {
+  padding: 10px;
+  background: #e8f5e9;
+  color: #2e7d32;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.days-remaining.urgent {
+  background: #fff3cd;
+  color: #ff6f00;
+}
+
+.return-date {
+  padding: 10px;
+  background: #f5f5f5;
+  color: #666;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.btn-return {
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(135deg, #a84d79 0%, #c96a9a 100%);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  margin-top: auto;
+}
+
+.btn-return:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(168, 77, 121, 0.3);
+}
+
+.empty-books {
+  text-align: center;
+  background: white;
+  padding: 60px 30px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.empty-icon {
+  font-size: 4rem;
+  margin-bottom: 20px;
+}
+
+.empty-books h2 {
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.empty-books p {
+  color: #999;
+  margin-bottom: 30px;
+}
+
+.empty-books .btn-primary {
+  display: inline-block;
+}
+
+@media (max-width: 1024px) {
+  .mybooks-content {
+    margin-left: 220px;
+    padding: 20px;
+  }
+
+  .mybooks-grid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .mybooks-container {
+    flex-direction: column;
+  }
+
+  .mybooks-content {
+    margin-left: 0;
+    margin-top: 0;
+    padding: 15px;
+  }
+
+  .mybooks-grid {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 15px;
+  }
+
+  .mybook-cover {
+    height: 240px;
+  }
+
+  .mybook-info {
+    padding: 15px;
+  }
+
+  .mybook-info h3 {
+    font-size: 1rem;
+  }
+
+  .book-dates {
+    gap: 10px;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+  }
+
+  .date-item .label {
+    font-size: 0.75rem;
+  }
+
+  .date-item .value {
+    font-size: 0.9rem;
+  }
+
+  .days-remaining,
+  .return-date {
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+  }
+
+  .btn-return {
+    padding: 10px;
+    font-size: 0.9rem;
+  }
+}
