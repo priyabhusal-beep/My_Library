@@ -1,9 +1,8 @@
 import "../styles/rental.css";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { booksAPI } from "../api/api";
+import { booksAPI, paymentAPI } from "../api/api";
 import { getImageUrl, FALLBACK_IMAGE } from "../utils/imageUrl";
-
 
 const Rental = () => {
   const { bookId } = useParams();
@@ -12,23 +11,24 @@ const Rental = () => {
   const [book, setBook] = useState(null);
   const [format, setFormat] = useState("physical");
   const [duration, setDuration] = useState(14);
-  const [payment, setPayment] = useState("esewa");
+  const [payment, setPayment] = useState("stripe");
 
   const [borrower, setBorrower] = useState({
-    name: "Alex Henderson",
-    libraryId: "LIB-98765",
-    email: "alex.henderson@university.edu",
-    phone: "+1 (555) 000-1234",
-  });
+  name: "",
+  email: "",
+  phone: "",
+});
 
   useEffect(() => {
     const fetchBook = async () => {
       try {
         const res = await booksAPI.getAll();
         const books = res.data?.books || [];
+
         const selectedBook = books.find(
           (item) => String(item.book_id) === String(bookId)
         );
+
         setBook(selectedBook || null);
       } catch (error) {
         console.error("Rental book error:", error);
@@ -42,8 +42,7 @@ const Rental = () => {
   const dueDate = new Date();
   dueDate.setDate(today.getDate() + duration);
 
-  const rentalFee =
-    duration === 7 ? 50 : duration === 14 ? 75 : 100;
+  const rentalFee = duration === 7 ? 50 : duration === 14 ? 75 : 100;
 
   const formatDate = (date) =>
     date.toLocaleDateString("en-US", {
@@ -52,13 +51,41 @@ const Rental = () => {
       year: "numeric",
     });
 
-  const confirmBorrow = () => {
-    alert(
-      `Borrow confirmed!\nDuration: ${duration} Days\nRental Fee: Rs. ${rentalFee}\nPayment: ${
-        payment === "esewa" ? "e-Sewa" : "Cash at Counter"
-      }`
-    );
-    navigate("/my-books");
+  const confirmBorrow = async () => {
+    try {
+      if (payment === "cash") {
+        const receipt = {
+          bookTitle: book.title,
+          author: book.author,
+          rentalFee,
+          duration,
+          borrowerName: borrower.name,
+          borrowerEmail: borrower.email,
+          paymentMethod: "Cash at Counter",
+          paymentStatus: "Pending",
+        };
+
+        localStorage.setItem("cash_receipt", JSON.stringify(receipt));
+        navigate("/receipt?cash=true");
+        return;
+      }
+
+      const res = await paymentAPI.createCheckoutSession({
+        bookId: book.book_id,
+        bookTitle: book.title,
+        author: book.author,
+        rentalFee,
+        duration,
+        borrowerName: borrower.name,
+        borrowerEmail: borrower.email,
+        paymentMethod: "stripe",
+      });
+
+      window.location.href = res.data.url;
+    } catch (error) {
+      console.error("Payment error:", error);
+      alert(error.response?.data?.error || "Payment failed.");
+    }
   };
 
   if (!book) {
@@ -79,6 +106,7 @@ const Rental = () => {
 
           <div className="format-grid">
             <button
+              type="button"
               className={format === "physical" ? "select-box active" : "select-box"}
               onClick={() => setFormat("physical")}
             >
@@ -91,6 +119,7 @@ const Rental = () => {
             </button>
 
             <button
+              type="button"
               className={format === "ebook" ? "select-box active" : "select-box"}
               onClick={() => setFormat("ebook")}
             >
@@ -119,18 +148,13 @@ const Rental = () => {
 
               return (
                 <button
+                  type="button"
                   key={days}
                   className={duration === days ? "duration-box active" : "duration-box"}
                   onClick={() => setDuration(days)}
                 >
                   <span className="duration-radio"></span>
-                  <p>
-                    {days === 7
-                      ? "Short Term"
-                      : days === 14
-                      ? "Standard"
-                      : "Extended"}
-                  </p>
+                  <p>{days === 7 ? "Short Term" : days === 14 ? "Standard" : "Extended"}</p>
                   <h4>{days} Days</h4>
                   <small>Rs. {fee}</small>
                 </button>
@@ -164,15 +188,7 @@ const Rental = () => {
               />
             </label>
 
-            <label>
-              Library ID
-              <input
-                value={borrower.libraryId}
-                onChange={(e) =>
-                  setBorrower({ ...borrower, libraryId: e.target.value })
-                }
-              />
-            </label>
+            
 
             <label>
               Email Address
@@ -200,18 +216,20 @@ const Rental = () => {
 
             <div className="payment-grid">
               <button
-                className={payment === "esewa" ? "payment-box active" : "payment-box"}
-                onClick={() => setPayment("esewa")}
+                type="button"
+                className={payment === "stripe" ? "payment-box active" : "payment-box"}
+                onClick={() => setPayment("stripe")}
               >
-                <div className="payment-icon esewa-icon">e</div>
+                <div className="payment-icon esewa-icon">💳</div>
                 <div>
-                  <strong>Pay via e-Sewa</strong>
-                  <p>Pay securely using e-Sewa</p>
+                  <strong>Pay Online</strong>
+                  <p>Pay securely using Stripe</p>
                 </div>
                 <span className="radio-dot"></span>
               </button>
 
               <button
+                type="button"
                 className={payment === "cash" ? "payment-box active" : "payment-box"}
                 onClick={() => setPayment("cash")}
               >
@@ -248,7 +266,7 @@ const Rental = () => {
 
             <div className="summary-tags">
               <span className="available-tag">● Available</span>
-              <span>English</span>
+              <span>{book.language || "English"}</span>
             </div>
           </div>
         </section>
@@ -284,11 +302,15 @@ const Rental = () => {
           </div>
         </section>
 
-        <button className="confirm-borrow-btn" onClick={confirmBorrow}>
+        <button type="button" className="confirm-borrow-btn" onClick={confirmBorrow}>
           📖 Confirm Borrow
         </button>
 
-        <button className="wishlist-back-btn" onClick={() => navigate("/wishlist")}>
+        <button
+          type="button"
+          className="wishlist-back-btn"
+          onClick={() => navigate("/wishlist")}
+        >
           ← Back to Wishlist
         </button>
 

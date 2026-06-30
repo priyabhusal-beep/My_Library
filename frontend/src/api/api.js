@@ -45,11 +45,18 @@ export const wishlistAPI = {
 
 export const transactionsAPI = {
   borrow: (bookId) => api.post("/transactions/borrow", { book_id: bookId }),
+
+  confirmStripeBorrow: (sessionId) =>
+    api.post("/transactions/confirm-stripe", { session_id: sessionId }),
+
   return: (transactionId) =>
     api.post("/transactions/return", { transaction_id: transactionId }),
+
   getAll: () => api.get("/transactions"),
+
   getById: (id) => api.get(`/transactions/${id}`),
 };
+
 
 export const reviewsAPI = {
   add: (bookId, rating, reviewText) =>
@@ -70,6 +77,23 @@ export const adminAPI = {
 export const analyticsAPI = {
   getAdminStats: () => api.get("/analytics/admin-stats"),
 };
+export const paymentAPI = {
+  createCheckoutSession: (data) =>
+    api.post("/payments/create-checkout-session", data),
 
+  getCheckoutSession: (sessionId) =>
+    api.get(`/payments/checkout-session/${sessionId}`),
+};
+
+export const userAPI = {
+  getProfile: () => api.get("/users/me"),
+
+  updateProfile: (formData) =>
+    api.put("/users/me", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    }),
+};
 
 export default api;

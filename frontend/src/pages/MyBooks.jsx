@@ -64,9 +64,7 @@ const MyBooks = ({ user, logout }) => {
 
   return (
     <div className="mybooks-container">
-      <Sidebar user={user} logout={logout} />
-      <Navbar user={user} logout={logout} />
-
+      
       <div className="mybooks-content">
         <div className="mybooks-header">
           <h1>📖 My Books</h1>

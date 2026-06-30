@@ -1,0 +1,54 @@
+.receipt-page {
+  min-height: 80vh;
+  display: grid;
+  place-items: center;
+  background: #fbf6f5;
+}
+
+.receipt-card {
+  width: 430px;
+  background: white;
+  border: 1px solid #eadede;
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 12px 30px rgba(80, 40, 60, 0.08);
+}
+
+.receipt-card h1 {
+  margin: 0;
+  color: #111827;
+}
+
+.success-text {
+  color: #16a34a;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 13px 0;
+  border-bottom: 1px solid #f1e6e6;
+}
+
+.receipt-row span {
+  color: #6b7280;
+}
+
+.receipt-row strong {
+  text-align: right;
+}
+
+.receipt-card button {
+  width: 100%;
+  margin-top: 20px;
+  border: none;
+  background: #a64040;
+  color: white;
+  padding: 13px;
+  border-radius: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}

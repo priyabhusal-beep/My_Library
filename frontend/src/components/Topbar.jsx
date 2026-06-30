@@ -1,19 +1,37 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Profile from "./Profile";
+import { userAPI } from "../api/api";
 
 const DEFAULT_PROFILE = "http://localhost:5000/uploads/power.png";
+
+const getProfileUrl = (img) => {
+  if (!img) return DEFAULT_PROFILE;
+  if (img.startsWith("http")) return img;
+  if (img.startsWith("/uploads")) return `http://localhost:5000${img}`;
+  return img;
+};
 
 const Topbar = ({ user, logout }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
   const [showProfile, setShowProfile] = useState(false);
-  const [profile, setProfile] = useState({});
+  const [profile, setProfile] = useState(user || {});
+
+  const fetchProfile = async () => {
+    try {
+      const res = await userAPI.getProfile();
+      setProfile(res.data.user);
+      localStorage.setItem("user", JSON.stringify(res.data.user));
+    } catch (error) {
+      const savedUser = JSON.parse(localStorage.getItem("user") || "{}");
+      setProfile({ ...user, ...savedUser });
+    }
+  };
 
   useEffect(() => {
-    const savedUser = JSON.parse(localStorage.getItem("user") || "{}");
-    setProfile({ ...user, ...savedUser });
+    fetchProfile();
   }, [user, showProfile]);
 
   const params = new URLSearchParams(location.search);
@@ -73,7 +91,7 @@ const Topbar = ({ user, logout }) => {
         >
           <span className="profile-icon-inner">
             <img
-              src={profile?.profile_image || DEFAULT_PROFILE}
+              src={getProfileUrl(profile?.profile_image)}
               alt="Profile"
               onError={(e) => {
                 e.currentTarget.src = DEFAULT_PROFILE;
@@ -87,7 +105,10 @@ const Topbar = ({ user, logout }) => {
         <Profile
           user={profile}
           logout={handleLogout}
-          onClose={() => setShowProfile(false)}
+          onClose={() => {
+            setShowProfile(false);
+            fetchProfile();
+          }}
         />
       )}
     </>

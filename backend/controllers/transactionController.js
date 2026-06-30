@@ -1,5 +1,8 @@
 import pool from "../config/database.js";
 import moment from "moment";
+import Stripe from "stripe";
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export const borrowBook = async (req, res) => {
   const { book_id } = req.body;
@@ -44,10 +47,12 @@ export const borrowBook = async (req, res) => {
     await client.query("BEGIN");
 
     const transactionResult = await client.query(
-      `INSERT INTO transactions 
+      `
+      INSERT INTO transactions 
       (user_id, book_id, issue_date, due_date, status)
       VALUES ($1, $2, $3, $4, $5)
-      RETURNING transaction_id, issue_date, due_date`,
+      RETURNING transaction_id, issue_date, due_date
+      `,
       [user_id, book_id, issueDate, dueDate, "borrowed"]
     );
 
@@ -85,9 +90,11 @@ export const returnBook = async (req, res) => {
 
   try {
     const transResult = await client.query(
-      `SELECT transaction_id, user_id, book_id, due_date, status 
-       FROM transactions 
-       WHERE transaction_id = $1`,
+      `
+      SELECT transaction_id, user_id, book_id, due_date, status 
+      FROM transactions 
+      WHERE transaction_id = $1
+      `,
       [transaction_id]
     );
 
@@ -112,7 +119,10 @@ export const returnBook = async (req, res) => {
     let isOverdue = false;
 
     if (moment(returnDate).isAfter(transaction.due_date)) {
-      const daysLate = moment(returnDate).diff(moment(transaction.due_date), "days");
+      const daysLate = moment(returnDate).diff(
+        moment(transaction.due_date),
+        "days"
+      );
       fineAmount = daysLate * parseFloat(process.env.FINE_AMOUNT_PER_DAY || 5);
       isOverdue = true;
     }
@@ -122,9 +132,11 @@ export const returnBook = async (req, res) => {
     const newStatus = isOverdue ? "returned_overdue" : "returned";
 
     await client.query(
-      `UPDATE transactions 
-       SET return_date = $1, status = $2
-       WHERE transaction_id = $3`,
+      `
+      UPDATE transactions 
+      SET return_date = $1, status = $2
+      WHERE transaction_id = $3
+      `,
       [returnDate, newStatus, transaction_id]
     );
 
@@ -135,9 +147,11 @@ export const returnBook = async (req, res) => {
 
     if (fineAmount > 0) {
       await client.query(
-        `INSERT INTO fines 
+        `
+        INSERT INTO fines 
         (transaction_id, user_id, fine_amount, is_paid)
-        VALUES ($1, $2, $3, false)`,
+        VALUES ($1, $2, $3, false)
+        `,
         [transaction_id, user_id, fineAmount]
       );
     }
@@ -145,7 +159,9 @@ export const returnBook = async (req, res) => {
     await client.query("COMMIT");
 
     res.json({
-      message: isOverdue ? "Book returned with fine" : "Book returned successfully",
+      message: isOverdue
+        ? "Book returned with fine"
+        : "Book returned successfully",
       returnData: {
         transaction_id,
         return_date: returnDate,
@@ -168,7 +184,8 @@ export const getUserTransactions = async (req, res) => {
 
   try {
     const result = await pool.query(
-      `SELECT 
+      `
+      SELECT 
         t.transaction_id,
         t.user_id,
         t.book_id,
@@ -181,11 +198,12 @@ export const getUserTransactions = async (req, res) => {
         b.book_cover,
         b.isbn,
         c.name AS category_name
-       FROM transactions t
-       JOIN books b ON t.book_id = b.book_id
-       LEFT JOIN categories c ON b.category_id = c.category_id
-       WHERE t.user_id = $1
-       ORDER BY t.issue_date DESC`,
+      FROM transactions t
+      JOIN books b ON t.book_id = b.book_id
+      LEFT JOIN categories c ON b.category_id = c.category_id
+      WHERE t.user_id = $1
+      ORDER BY t.issue_date DESC
+      `,
       [user_id]
     );
 
@@ -205,7 +223,8 @@ export const getTransactionById = async (req, res) => {
 
   try {
     const result = await pool.query(
-      `SELECT 
+      `
+      SELECT 
         t.transaction_id,
         t.user_id,
         t.book_id,
@@ -220,10 +239,11 @@ export const getTransactionById = async (req, res) => {
         b.isbn,
         b.description,
         c.name AS category_name
-       FROM transactions t
-       JOIN books b ON t.book_id = b.book_id
-       LEFT JOIN categories c ON b.category_id = c.category_id
-       WHERE t.transaction_id = $1 AND t.user_id = $2`,
+      FROM transactions t
+      JOIN books b ON t.book_id = b.book_id
+      LEFT JOIN categories c ON b.category_id = c.category_id
+      WHERE t.transaction_id = $1 AND t.user_id = $2
+      `,
       [transaction_id, user_id]
     );
 
@@ -267,5 +287,92 @@ export const getAllTransactionsAdmin = async (req, res) => {
   } catch (error) {
     console.error("Admin get transactions error:", error);
     res.status(500).json({ error: error.message });
+  }
+};
+
+export const confirmStripeBorrow = async (req, res) => {
+  const { session_id } = req.body;
+  const user_id = req.user.user_id;
+
+  if (!session_id) {
+    return res.status(400).json({ error: "Session ID is required" });
+  }
+
+  const client = await pool.connect();
+
+  try {
+    const session = await stripe.checkout.sessions.retrieve(session_id);
+
+    if (session.payment_status !== "paid") {
+      return res.status(400).json({ error: "Payment not completed" });
+    }
+
+    const book_id = Number(session.metadata.bookId);
+    const duration = Number(session.metadata.duration || 14);
+
+    const existing = await client.query(
+      "SELECT transaction_id FROM transactions WHERE remarks = $1",
+      [`stripe_session:${session_id}`]
+    );
+
+    if (existing.rows.length > 0) {
+      return res.json({
+        message: "Borrow already saved",
+        transaction_id: existing.rows[0].transaction_id,
+      });
+    }
+
+    const bookCheck = await client.query(
+      "SELECT book_id, available_copies FROM books WHERE book_id = $1",
+      [book_id]
+    );
+
+    if (bookCheck.rows.length === 0) {
+      return res.status(404).json({ error: "Book not found" });
+    }
+
+    if (bookCheck.rows[0].available_copies <= 0) {
+      return res.status(400).json({ error: "Book not available" });
+    }
+
+    const issueDate = moment().format("YYYY-MM-DD");
+    const dueDate = moment().add(duration, "days").format("YYYY-MM-DD");
+
+    await client.query("BEGIN");
+
+    const result = await client.query(
+      `
+      INSERT INTO transactions
+      (user_id, book_id, issue_date, due_date, status, remarks)
+      VALUES ($1, $2, $3, $4, $5, $6)
+      RETURNING *
+      `,
+      [
+        user_id,
+        book_id,
+        issueDate,
+        dueDate,
+        "borrowed",
+        `stripe_session:${session_id}`,
+      ]
+    );
+
+    await client.query(
+      "UPDATE books SET available_copies = available_copies - 1 WHERE book_id = $1",
+      [book_id]
+    );
+
+    await client.query("COMMIT");
+
+    res.json({
+      message: "Borrow saved successfully",
+      transaction: result.rows[0],
+    });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error("Confirm Stripe borrow error:", error);
+    res.status(500).json({ error: error.message });
+  } finally {
+    client.release();
   }
 };

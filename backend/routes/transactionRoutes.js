@@ -5,6 +5,7 @@ import {
   getUserTransactions,
   getTransactionById,
   getAllTransactionsAdmin,
+  confirmStripeBorrow,
 } from "../controllers/transactionController.js";
 import authMiddleware from "../Middleware.js";
 
@@ -17,5 +18,5 @@ router.get("/admin/all", getAllTransactionsAdmin);
 
 router.get("/", authMiddleware, getUserTransactions);
 router.get("/:transaction_id", authMiddleware, getTransactionById);
-
+router.post("/confirm-stripe", authMiddleware, confirmStripeBorrow);
 export default router;
