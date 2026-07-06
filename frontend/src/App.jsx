@@ -18,7 +18,7 @@ import ManageUsers from "./admin/ManageUsers";
 import ManageBorrows from "./admin/ManageBorrows";
 import ManageFines from "./admin/ManageFines";
 import Reports from "./admin/Reports";
-
+import AdminNotifications from "./admin/AdminNotifications";
 const App = () => {
   const [token, setToken] = useState(localStorage.getItem("token"));
 
@@ -89,7 +89,7 @@ const App = () => {
         <Route path="/my-books" element={withUserLayout(<MyBooks />)} />
         <Route path="/rental/:bookId" element={withUserLayout(<Rental user={user} />)} />
         <Route path="/receipt" element={withUserLayout(<Receipt />)} />
-
+         <Route path="/admin/notifications" element={<AdminNotifications />} />
         <Route
           path="/admin"
           element={
@@ -129,5 +129,7 @@ const App = () => {
     </BrowserRouter>
   );
 };
+
+
 
 export default App;
