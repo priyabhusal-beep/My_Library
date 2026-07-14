@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { authAPI } from "../api/api";
+
 import "../styles/auth.css";
 
 const ADMIN_EMAIL = "admin@mylibrary.com";
@@ -35,18 +36,44 @@ const Login = ({ setToken }) => {
     e.preventDefault();
     setError("");
 
-    if (form.email === ADMIN_EMAIL && form.password === ADMIN_PASSWORD) {
-      const adminUser = {
-        id: "admin-1",
-        full_name: "Admin",
-        email: ADMIN_EMAIL,
-        role: "admin",
-      };
+    if (
+  form.email === ADMIN_EMAIL &&
+  form.password === ADMIN_PASSWORD
+) {
+  try {
+    setLoading(true);
 
-      setToken("admin-fixed-token", adminUser);
-      navigate("/admin");
+    const response = await authAPI.adminLogin({
+      email: form.email,
+      password: form.password,
+    });
+
+    const token = response.data?.token;
+    const adminUser = response.data?.user;
+
+    if (!token || !adminUser) {
+      setError("Invalid admin login response.");
       return;
     }
+
+    setToken(token, adminUser);
+
+    navigate("/admin", {
+      replace: true,
+    });
+
+    return;
+  } catch (error) {
+    setError(
+      error.response?.data?.error ||
+        "Admin login failed."
+    );
+
+    return;
+  } finally {
+    setLoading(false);
+  }
+}
 
     try {
       setLoading(true);
@@ -121,7 +148,7 @@ const Login = ({ setToken }) => {
 
             <div className="password-row">
               <label>Password</label>
-              <span>Forgot Password?</span>
+              <Link to="/forgot-password">Forgot Password?</Link>
             </div>
 
             <input

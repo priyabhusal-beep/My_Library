@@ -4,6 +4,9 @@ import { adminAPI, notificationAPI } from "../api/api";
 const AdminNotifications = () => {
   const [students, setStudents] = useState([]);
 
+  const [success, setSuccess] = useState("");
+  const [error, setError] = useState("");
+
   const [form, setForm] = useState({
     title: "",
     message: "",
@@ -19,16 +22,20 @@ const AdminNotifications = () => {
     try {
       const res = await adminAPI.getUsers();
       setStudents(res.data.users || res.data || []);
-    } catch (error) {
-      console.error("Load students error:", error);
+    } catch (err) {
+      console.error("Load students error:", err);
+      setError("Unable to load students.");
     }
   };
 
   const sendNotification = async (e) => {
     e.preventDefault();
 
+    setSuccess("");
+    setError("");
+
     if (!form.title.trim() || !form.message.trim()) {
-      alert("Please enter title and message");
+      setError("Please enter title and message.");
       return;
     }
 
@@ -40,7 +47,7 @@ const AdminNotifications = () => {
         user_id: form.user_id || null,
       });
 
-      alert("Notification sent successfully!");
+      setSuccess("✅ Notification sent successfully.");
 
       setForm({
         title: "",
@@ -48,9 +55,13 @@ const AdminNotifications = () => {
         type: "general",
         user_id: "",
       });
-    } catch (error) {
-      console.error("Notification error:", error);
-      alert(error.response?.data?.error || "Failed to send notification");
+    } catch (err) {
+      console.error("Notification error:", err);
+
+      setError(
+        err.response?.data?.error ||
+          "Failed to send notification."
+      );
     }
   };
 
@@ -60,64 +71,114 @@ const AdminNotifications = () => {
       <p>Send notices and reminders to students.</p>
 
       <section className="admin-card">
-        <form className="notification-form" onSubmit={sendNotification}>
+
+        {success && (
+          <div className="feedback-message success">
+            {success}
+          </div>
+        )}
+
+        {error && (
+          <div className="feedback-message error">
+            {error}
+          </div>
+        )}
+
+        <form
+          className="notification-form"
+          onSubmit={sendNotification}
+        >
           <label>
             Notification Title
+
             <input
               type="text"
               placeholder="Book Return Reminder"
               value={form.title}
               onChange={(e) =>
-                setForm({ ...form, title: e.target.value })
+                setForm({
+                  ...form,
+                  title: e.target.value,
+                })
               }
             />
           </label>
 
           <label>
             Message
+
             <textarea
               placeholder="Please return your borrowed book before the due date."
               value={form.message}
               onChange={(e) =>
-                setForm({ ...form, message: e.target.value })
+                setForm({
+                  ...form,
+                  message: e.target.value,
+                })
               }
             />
           </label>
 
           <label>
             Type
+
             <select
               value={form.type}
               onChange={(e) =>
-                setForm({ ...form, type: e.target.value })
+                setForm({
+                  ...form,
+                  type: e.target.value,
+                })
               }
             >
-              <option value="general">General</option>
-              <option value="due_reminder">Due Reminder</option>
-              <option value="fine">Fine Notice</option>
-              <option value="book_update">Book Update</option>
+              <option value="general">
+                General
+              </option>
+
+              <option value="due_reminder">
+                Due Reminder
+              </option>
+
+              <option value="fine">
+                Fine Notice
+              </option>
+
+              <option value="book_update">
+                Book Update
+              </option>
             </select>
           </label>
 
           <label>
             Send To
+
             <select
               value={form.user_id}
               onChange={(e) =>
-                setForm({ ...form, user_id: e.target.value })
+                setForm({
+                  ...form,
+                  user_id: e.target.value,
+                })
               }
             >
-              <option value="">All Students</option>
+              <option value="">
+                All Students
+              </option>
 
               {students.map((student) => (
-                <option key={student.user_id} value={student.user_id}>
+                <option
+                  key={student.user_id}
+                  value={student.user_id}
+                >
                   {student.full_name} - {student.email}
                 </option>
               ))}
             </select>
           </label>
 
-          <button type="submit">Send Notification</button>
+          <button type="submit">
+            Send Notification
+          </button>
         </form>
       </section>
     </div>

@@ -1,0 +1,31 @@
+/* Admin page shared polish */
+.admin-card,
+.analytics-summary div {
+  padding: 22px;
+  background: white;
+  border: 1px solid rgba(166, 64, 64, 0.10);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  animation: fadeUp 0.45s ease both;
+}
+
+.analytics-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.analytics-summary div {
+  text-align: center;
+}
+
+.analytics-summary span {
+  font-size: 28px;
+}
+
+.analytics-summary h4 {
+  margin: 10px 0 5px;
+  color: var(--primary);
+  font-size: 26px;
+}

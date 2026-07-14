@@ -5,78 +5,172 @@ import Stripe from "stripe";
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export const borrowBook = async (req, res) => {
-  const { book_id } = req.body;
-  const user_id = req.user.user_id;
-  const maxDays = parseInt(process.env.MAX_BORROW_DAYS) || 14;
+  const {
+    book_id,
+    duration = 14,
+    rental_fee = 0,
+    payment_method = "cash",
+    payment_status = "pending",
+  } = req.body;
+
+  const user_id = req.user?.user_id;
+
+  if (!user_id) {
+    return res.status(401).json({
+      error: "Logged-in user was not found.",
+    });
+  }
+
+  if (!book_id) {
+    return res.status(400).json({
+      error: "Book ID is required.",
+    });
+  }
+
+  const borrowDuration = Number(duration);
+  const rentalFee = Number(rental_fee);
 
   const client = await pool.connect();
 
   try {
-    const bookCheck = await client.query(
-      "SELECT book_id, available_copies, title FROM books WHERE book_id = $1",
+    await client.query("BEGIN");
+
+    const bookResult = await client.query(
+      `
+      SELECT
+        book_id,
+        title,
+        author,
+        available_copies
+      FROM books
+      WHERE book_id = $1
+        AND is_active = TRUE
+      FOR UPDATE
+      `,
       [book_id]
     );
 
-    if (bookCheck.rows.length === 0) {
-      return res.status(404).json({ error: "Book not found" });
-    }
+    if (bookResult.rows.length === 0) {
+      await client.query("ROLLBACK");
 
-    const book = bookCheck.rows[0];
-
-    if (book.available_copies <= 0) {
-      return res.status(400).json({
-        error: "Book not available",
-        message: `${book.title} is currently not available.`,
+      return res.status(404).json({
+        error: "Book not found.",
       });
     }
 
-    const alreadyBorrowed = await client.query(
-      "SELECT transaction_id FROM transactions WHERE user_id = $1 AND book_id = $2 AND status = $3",
-      [user_id, book_id, "borrowed"]
+    const book = bookResult.rows[0];
+
+    if (Number(book.available_copies) <= 0) {
+      await client.query("ROLLBACK");
+
+      return res.status(400).json({
+        error: "This book is currently unavailable.",
+      });
+    }
+
+    const existingBorrow = await client.query(
+      `
+      SELECT transaction_id
+      FROM transactions
+      WHERE user_id = $1
+        AND book_id = $2
+        AND status = 'borrowed'
+      LIMIT 1
+      `,
+      [user_id, book_id]
     );
 
-    if (alreadyBorrowed.rows.length > 0) {
+    if (existingBorrow.rows.length > 0) {
+      await client.query("ROLLBACK");
+
       return res.status(400).json({
-        error: "You already have this book borrowed",
+        error: "You have already borrowed this book.",
       });
     }
 
     const issueDate = moment().format("YYYY-MM-DD");
-    const dueDate = moment().add(maxDays, "days").format("YYYY-MM-DD");
 
-    await client.query("BEGIN");
+    const dueDate = moment()
+      .add(borrowDuration, "days")
+      .format("YYYY-MM-DD");
 
     const transactionResult = await client.query(
       `
-      INSERT INTO transactions 
-      (user_id, book_id, issue_date, due_date, status)
-      VALUES ($1, $2, $3, $4, $5)
-      RETURNING transaction_id, issue_date, due_date
+      INSERT INTO transactions
+      (
+        user_id,
+        book_id,
+        issue_date,
+        due_date,
+        status,
+        rental_fee,
+        payment_method,
+        payment_status
+      )
+      VALUES
+      (
+        $1,
+        $2,
+        $3,
+        $4,
+        'borrowed',
+        $5,
+        $6,
+        $7
+      )
+      RETURNING
+        transaction_id,
+        user_id,
+        book_id,
+        issue_date,
+        due_date,
+        status,
+        rental_fee,
+        payment_method,
+        payment_status
       `,
-      [user_id, book_id, issueDate, dueDate, "borrowed"]
+      [
+        user_id,
+        book_id,
+        issueDate,
+        dueDate,
+        rentalFee,
+        payment_method,
+        payment_status,
+      ]
     );
 
     await client.query(
-      "UPDATE books SET available_copies = available_copies - 1 WHERE book_id = $1",
+      `
+      UPDATE books
+      SET
+        available_copies = available_copies - 1,
+        updated_at = CURRENT_TIMESTAMP
+      WHERE book_id = $1
+      `,
       [book_id]
     );
 
     await client.query("COMMIT");
 
-    res.status(201).json({
-      message: "Book borrowed successfully!",
+    return res.status(201).json({
+      success: true,
+      message: "Book borrowed successfully.",
       transaction: {
-        transaction_id: transactionResult.rows[0].transaction_id,
-        book_id,
-        issue_date: transactionResult.rows[0].issue_date,
-        due_date: transactionResult.rows[0].due_date,
-        status: "borrowed",
+        ...transactionResult.rows[0],
+        title: book.title,
+        author: book.author,
       },
     });
   } catch (error) {
     await client.query("ROLLBACK");
+
     console.error("Borrow book error:", error);
-    res.status(500).json({ error: error.message });
+
+    return res.status(500).json({
+      error: "Could not save the borrowed book.",
+      details: error.message,
+    });
   } finally {
     client.release();
   }
@@ -262,21 +356,25 @@ export const getAllTransactionsAdmin = async (req, res) => {
   try {
     const result = await pool.query(`
       SELECT 
-        t.transaction_id,
-        t.user_id,
-        t.book_id,
-        t.issue_date,
-        t.due_date,
-        t.return_date,
-        t.status,
-        u.full_name,
-        u.email,
-        b.title,
-        b.author
-      FROM transactions t
-      JOIN users u ON t.user_id = u.user_id
-      JOIN books b ON t.book_id = b.book_id
-      ORDER BY t.issue_date DESC
+  t.transaction_id,
+  t.user_id,
+  t.book_id,
+  t.issue_date,
+  t.due_date,
+  t.return_date,
+  t.status,
+  t.rental_fee,
+  t.payment_method,
+  t.payment_status,
+  t.stripe_session_id,
+  u.full_name,
+  u.email,
+  b.title,
+  b.author
+FROM transactions t
+JOIN users u ON t.user_id = u.user_id
+JOIN books b ON t.book_id = b.book_id
+ORDER BY t.issue_date DESC
     `);
 
     res.json({
@@ -340,22 +438,39 @@ export const confirmStripeBorrow = async (req, res) => {
 
     await client.query("BEGIN");
 
-    const result = await client.query(
-      `
-      INSERT INTO transactions
-      (user_id, book_id, issue_date, due_date, status, remarks)
-      VALUES ($1, $2, $3, $4, $5, $6)
-      RETURNING *
-      `,
-      [
-        user_id,
-        book_id,
-        issueDate,
-        dueDate,
-        "borrowed",
-        `stripe_session:${session_id}`,
-      ]
-    );
+    const rentalFee = Number(session.metadata.rentalFee || 0);
+
+const result = await client.query(
+  `
+  INSERT INTO transactions
+  (
+    user_id,
+    book_id,
+    issue_date,
+    due_date,
+    status,
+    remarks,
+    rental_fee,
+    payment_method,
+    payment_status,
+    stripe_session_id
+  )
+  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+  RETURNING *
+  `,
+  [
+    user_id,
+    book_id,
+    issueDate,
+    dueDate,
+    "borrowed",
+    `stripe_session:${session_id}`,
+    rentalFee,
+    "stripe",
+    session.payment_status,
+    session_id,
+  ]
+);
 
     await client.query(
       "UPDATE books SET available_copies = available_copies - 1 WHERE book_id = $1",

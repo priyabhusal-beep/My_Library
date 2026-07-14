@@ -1,0 +1,29 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 85% 5%, rgba(189, 91, 146, 0.16), transparent 28%),
+    radial-gradient(circle at 18% 20%, rgba(166, 64, 64, 0.08), transparent 28%),
+    linear-gradient(135deg, #fffafa 0%, #fbf3f5 45%, #f7eef1 100%);
+  font-family: Inter, Poppins, Arial, sans-serif;
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}

@@ -2,16 +2,76 @@ import { NavLink } from "react-router-dom";
 import "../styles/App.css";
 
 const Sidebar = () => {
+  const getNavClass = ({ isActive }) =>
+    isActive ? "sidebar-link active" : "sidebar-link";
+
   return (
     <aside className="app-sidebar">
       <div className="side-logo">📚 MyLibrary</div>
 
       <nav className="side-nav">
-        <NavLink to="/dashboard">🏠 Home</NavLink>
-        <NavLink to="/browse">🔍 Search</NavLink>
-        <NavLink to="/browse">📖 Library</NavLink>
-        <NavLink to="/wishlist">❤️ Wishlist</NavLink>
-        <NavLink to="/my-books">↩️ Borrowed</NavLink>
+        <NavLink
+          to="/dashboard"
+          end
+          className={getNavClass}
+        >
+          <span>🏠</span>
+          Home
+        </NavLink>
+
+        <NavLink
+          to="/browse"
+          end
+          className={getNavClass}
+        >
+          <span>🔍</span>
+          Search
+        </NavLink>
+
+        <NavLink
+          to="/library"
+          end
+          className={getNavClass}
+        >
+          <span>📖</span>
+          Library
+        </NavLink>
+
+        <NavLink
+          to="/my-fines"
+          end
+          className={getNavClass}
+        >
+          <span>💰</span>
+          Fines
+        </NavLink>
+
+        <NavLink
+          to="/wishlist"
+          end
+          className={getNavClass}
+        >
+          <span>❤️</span>
+          Wishlist
+        </NavLink>
+
+        <NavLink
+          to="/my-books"
+          end
+          className={getNavClass}
+        >
+          <span>↩️</span>
+          Borrowed
+        </NavLink>
+
+        <NavLink
+          to="/feedback"
+          end
+          className={getNavClass}
+        >
+          <span>💬</span>
+          Feedback
+        </NavLink>
       </nav>
 
       <div className="side-section">
@@ -23,7 +83,7 @@ const Sidebar = () => {
 
       <div className="side-section">
         <h4>🔥 Trending</h4>
-        <p>AI & Machine Learning</p>
+        <p>AI &amp; Machine Learning</p>
         <p>Web Development</p>
       </div>
 

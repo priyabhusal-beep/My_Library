@@ -40,16 +40,15 @@ const AdminSidebar = ({ logout }) => {
         <NavLink to="/admin/fines">
           💰 Transactions
         </NavLink>
-
-        <NavLink to="/admin/reports">
-          📈 Reports
-        </NavLink>
+        <NavLink to="/admin/notifications">🔔 Notifications</NavLink>
+        
       </nav>
+      <NavLink to="/admin/feedback">
+  💬 User Feedback
+</NavLink>
 
       <div className="admin-bottom">
-        <button type="button">
-          ⚙️ Settings
-        </button>
+
 
         <button type="button" onClick={handleLogout}>
           ↩ Logout

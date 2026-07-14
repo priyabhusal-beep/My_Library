@@ -21,7 +21,12 @@ api.interceptors.request.use(
 
 export const authAPI = {
   register: (data) => api.post("/auth/register", data),
+
   login: (data) => api.post("/auth/login", data),
+
+  adminLogin: (data) =>
+    api.post("/auth/admin-login", data),
+
   verify: () => api.get("/auth/verify"),
 };
 
@@ -42,21 +47,53 @@ export const wishlistAPI = {
   remove: (bookId) => api.delete(`/wishlist/${bookId}`),
   check: (bookId) => api.get(`/wishlist/check/${bookId}`),
 };
-
 export const transactionsAPI = {
-  borrow: (bookId) => api.post("/transactions/borrow", { book_id: bookId }),
+  borrow: ({
+    bookId,
+    duration,
+    rentalFee,
+    paymentMethod = "cash",
+    paymentStatus = "pending",
+  }) =>
+    api.post("/transactions/borrow", {
+      book_id: bookId,
+      duration,
+      rental_fee: rentalFee,
+      payment_method: paymentMethod,
+      payment_status: paymentStatus,
+    }),
 
   confirmStripeBorrow: (sessionId) =>
-    api.post("/transactions/confirm-stripe", { session_id: sessionId }),
+    api.post("/transactions/confirm-stripe", {
+      session_id: sessionId,
+    }),
 
   return: (transactionId) =>
-    api.post("/transactions/return", { transaction_id: transactionId }),
+    api.post("/transactions/return", {
+      transaction_id: transactionId,
+    }),
 
   getAll: () => api.get("/transactions"),
 
-  getById: (id) => api.get(`/transactions/${id}`),
+  getAllAdmin: () =>
+    api.get("/transactions/admin/all"),
+
+  getById: (id) =>
+    api.get(`/transactions/${id}`),
 };
 
+export const finesAPI = {
+  getMy: () => api.get("/fines/my"),
+
+  getAllAdmin: (params = {}) =>
+    api.get("/fines", { params }),
+
+  pay: (fineId) =>
+    api.put(`/fines/pay/${fineId}`),
+
+  calculate: (transactionId) =>
+    api.get(`/fines/calculate/${transactionId}`),
+};
 
 export const reviewsAPI = {
   add: (bookId, rating, reviewText) =>
@@ -65,7 +102,9 @@ export const reviewsAPI = {
       rating,
       review_text: reviewText,
     }),
+
   getByBook: (bookId) => api.get(`/reviews/${bookId}`),
+
   delete: (reviewId) => api.delete(`/reviews/${reviewId}`),
 };
 
@@ -77,6 +116,7 @@ export const adminAPI = {
 export const analyticsAPI = {
   getAdminStats: () => api.get("/analytics/admin-stats"),
 };
+
 export const paymentAPI = {
   createCheckoutSession: (data) =>
     api.post("/payments/create-checkout-session", data),
@@ -95,5 +135,22 @@ export const userAPI = {
       },
     }),
 };
+export const notificationAPI = {
+  send: (data) => api.post("/notifications/send", data),
+  getMy: () => api.get("/notifications/my"),
+  markRead: (id) => api.put(`/notifications/read/${id}`),
+};
+export const feedbackAPI = {
+  submit: (data) => api.post("/feedback", data),
+
+  getMy: () => api.get("/feedback/my"),
+
+  getAllAdmin: (params = {}) =>
+    api.get("/feedback/admin/all", { params }),
+
+  updateAdmin: (feedbackId, data) =>
+    api.put(`/feedback/admin/${feedbackId}`, data),
+};
+
 
 export default api;

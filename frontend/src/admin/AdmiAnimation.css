@@ -1,0 +1,297 @@
+
+/* =========================
+   Admin Animation Polish
+   Paste this at the END of:
+   frontend/src/admin/admin.css
+========================= */
+
+/* Page entrance */
+.admin-main,
+.admin-content,
+.admin-page,
+.admin-dashboard,
+.admin-profile,
+.manage-books,
+.manage-users,
+.manage-borrows,
+.manage-fines,
+.reports-page,
+.notifications-page {
+  animation: adminFadeUp 0.45s ease both;
+}
+
+/* Sidebar item animation */
+.admin-sidebar a,
+.admin-sidebar button,
+.admin-nav a,
+.admin-nav button {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.admin-sidebar a::before,
+.admin-sidebar button::before,
+.admin-nav a::before,
+.admin-nav button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-120%);
+  transition: transform 0.55s ease;
+}
+
+.admin-sidebar a:hover::before,
+.admin-sidebar button:hover::before,
+.admin-nav a:hover::before,
+.admin-nav button:hover::before {
+  transform: translateX(120%);
+}
+
+.admin-sidebar a:hover,
+.admin-sidebar button:hover,
+.admin-nav a:hover,
+.admin-nav button:hover {
+  transform: translateX(6px);
+  box-shadow: 0 14px 28px rgba(166, 64, 64, 0.22);
+}
+
+/* Dashboard summary cards */
+.stat-card,
+.analytics-card,
+.dashboard-card,
+.summary-card,
+.admin-card,
+.admin-stats-card {
+  animation: adminFadeUp 0.5s ease both;
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.stat-card:nth-child(1),
+.analytics-card:nth-child(1),
+.dashboard-card:nth-child(1),
+.summary-card:nth-child(1) {
+  animation-delay: 0.05s;
+}
+
+.stat-card:nth-child(2),
+.analytics-card:nth-child(2),
+.dashboard-card:nth-child(2),
+.summary-card:nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.stat-card:nth-child(3),
+.analytics-card:nth-child(3),
+.dashboard-card:nth-child(3),
+.summary-card:nth-child(3) {
+  animation-delay: 0.15s;
+}
+
+.stat-card:nth-child(4),
+.analytics-card:nth-child(4),
+.dashboard-card:nth-child(4),
+.summary-card:nth-child(4) {
+  animation-delay: 0.2s;
+}
+
+.stat-card:nth-child(5),
+.analytics-card:nth-child(5),
+.dashboard-card:nth-child(5),
+.summary-card:nth-child(5) {
+  animation-delay: 0.25s;
+}
+
+.stat-card:hover,
+.analytics-card:hover,
+.dashboard-card:hover,
+.summary-card:hover,
+.admin-card:hover,
+.admin-stats-card:hover {
+  transform: translateY(-8px) scale(1.015);
+  box-shadow: 0 26px 55px rgba(96, 45, 60, 0.16);
+  border-color: rgba(166, 64, 64, 0.22);
+}
+
+/* Tables */
+.admin-table,
+.manage-table,
+table {
+  animation: adminFadeUp 0.5s ease both;
+}
+
+.admin-table tbody tr,
+.manage-table tbody tr,
+table tbody tr {
+  transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+}
+
+.admin-table tbody tr:hover,
+.manage-table tbody tr:hover,
+table tbody tr:hover {
+  background: #fff8fa;
+  transform: scale(1.006);
+  box-shadow: 0 10px 24px rgba(96, 45, 60, 0.08);
+}
+
+/* Forms */
+.admin-form,
+.book-form,
+.notification-form,
+form {
+  animation: adminFadeUp 0.45s ease both;
+}
+
+.admin-form input,
+.admin-form select,
+.admin-form textarea,
+.book-form input,
+.book-form select,
+.book-form textarea,
+.notification-form input,
+.notification-form select,
+.notification-form textarea {
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+}
+
+.admin-form input:focus,
+.admin-form select:focus,
+.admin-form textarea:focus,
+.book-form input:focus,
+.book-form select:focus,
+.book-form textarea:focus,
+.notification-form input:focus,
+.notification-form select:focus,
+.notification-form textarea:focus {
+  transform: translateY(-2px);
+  border-color: #bd5b92;
+  box-shadow: 0 0 0 5px rgba(189, 91, 146, 0.13);
+}
+
+/* Buttons */
+.admin-btn,
+.add-btn,
+.edit-btn,
+.delete-btn,
+.save-btn,
+button[type="submit"] {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.admin-btn::after,
+.add-btn::after,
+.edit-btn::after,
+.delete-btn::after,
+.save-btn::after,
+button[type="submit"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.38), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.5s ease;
+}
+
+.admin-btn:hover::after,
+.add-btn:hover::after,
+.edit-btn:hover::after,
+.delete-btn:hover::after,
+.save-btn:hover::after,
+button[type="submit"]:hover::after {
+  left: 130%;
+}
+
+.admin-btn:hover,
+.add-btn:hover,
+.edit-btn:hover,
+.delete-btn:hover,
+.save-btn:hover,
+button[type="submit"]:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 30px rgba(166, 64, 64, 0.25);
+}
+
+/* Admin profile slide panel */
+.admin-profile-panel,
+.profile-panel,
+.admin-profile {
+  animation: adminSlideInRight 0.38s ease both;
+}
+
+.admin-profile img,
+.profile-panel img {
+  animation: adminSoftPulse 2.4s ease infinite;
+}
+
+/* Alerts and notifications */
+.alert-card,
+.notification-card,
+.active-alert,
+.admin-alert {
+  animation: adminFadeUp 0.45s ease both;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.alert-card:hover,
+.notification-card:hover,
+.active-alert:hover,
+.admin-alert:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 36px rgba(96, 45, 60, 0.12);
+}
+
+/* Chart card */
+.chart-card,
+.analytics-chart,
+.borrowing-analytics {
+  animation: adminFadeUp 0.55s ease both;
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.chart-card:hover,
+.analytics-chart:hover,
+.borrowing-analytics:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 24px 50px rgba(96, 45, 60, 0.14);
+}
+
+/* Keyframes */
+@keyframes adminFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes adminSlideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(45px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes adminSoftPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(166, 64, 64, 0.16);
+  }
+
+  50% {
+    box-shadow: 0 0 0 10px rgba(166, 64, 64, 0);
+  }
+}

@@ -16,6 +16,7 @@ const Register = () => {
   });
 
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -30,15 +31,21 @@ const Register = () => {
   }, []);
 
   const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setForm((previousForm) => ({
+      ...previousForm,
+      [name]: value,
+    }));
+
+    setError("");
   };
 
   const handleRegister = async (e) => {
     e.preventDefault();
+
     setError("");
+    setSuccess("");
 
     if (form.password !== form.confirmPassword) {
       setError("Passwords do not match.");
@@ -57,10 +64,31 @@ const Register = () => {
         confirm_password: form.confirmPassword,
       });
 
-      alert("Account created successfully. Please login.");
-      navigate("/login");
+      setSuccess("Account created successfully. Redirecting to login...");
+
+      setForm({
+        full_name: "",
+        email: "",
+        phone: "",
+        address: "",
+        password: "",
+        confirmPassword: "",
+      });
+
+      setTimeout(() => {
+        navigate("/login", {
+          replace: true,
+          state: {
+            message: "Account created successfully. Please log in.",
+          },
+        });
+      }, 1500);
     } catch (err) {
-      setError(err.response?.data?.error || "Registration failed.");
+      setError(
+        err.response?.data?.error ||
+          err.response?.data?.message ||
+          "Registration failed. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -94,6 +122,8 @@ const Register = () => {
 
           {error && <div className="auth-error">{error}</div>}
 
+          {success && <div className="auth-success">{success}</div>}
+
           <form onSubmit={handleRegister} autoComplete="off">
             <label>Full Name</label>
             <input
@@ -103,6 +133,7 @@ const Register = () => {
               value={form.full_name}
               onChange={handleChange}
               autoComplete="off"
+              disabled={loading || Boolean(success)}
               required
             />
 
@@ -113,7 +144,8 @@ const Register = () => {
               placeholder="john@example.com"
               value={form.email}
               onChange={handleChange}
-              autoComplete="new-email"
+              autoComplete="email"
+              disabled={loading || Boolean(success)}
               required
             />
 
@@ -124,7 +156,8 @@ const Register = () => {
               placeholder="+977 98XXXXXXXX"
               value={form.phone}
               onChange={handleChange}
-              autoComplete="off"
+              autoComplete="tel"
+              disabled={loading || Boolean(success)}
               required
             />
 
@@ -135,7 +168,8 @@ const Register = () => {
               placeholder="Street name, city"
               value={form.address}
               onChange={handleChange}
-              autoComplete="off"
+              autoComplete="street-address"
+              disabled={loading || Boolean(success)}
             />
 
             <label>Password</label>
@@ -146,6 +180,7 @@ const Register = () => {
               value={form.password}
               onChange={handleChange}
               autoComplete="new-password"
+              disabled={loading || Boolean(success)}
               required
             />
 
@@ -157,22 +192,38 @@ const Register = () => {
               value={form.confirmPassword}
               onChange={handleChange}
               autoComplete="new-password"
+              disabled={loading || Boolean(success)}
               required
             />
 
             <label className="remember">
-              <input type="checkbox" required />
-              I agree to Terms & Conditions
+              <input
+                type="checkbox"
+                disabled={loading || Boolean(success)}
+                required
+              />
+              I agree to Terms &amp; Conditions
             </label>
 
-            <button type="submit" disabled={loading}>
-              {loading ? "Creating Account..." : "Create Account"}
+            <button
+              type="submit"
+              disabled={loading || Boolean(success)}
+            >
+              {loading
+                ? "Creating Account..."
+                : success
+                  ? "Account Created"
+                  : "Create Account"}
             </button>
           </form>
 
           <div className="divider">Or</div>
 
-          <button className="google-btn" type="button">
+          <button
+            className="google-btn"
+            type="button"
+            disabled={loading || Boolean(success)}
+          >
             G Continue with Google
           </button>
 

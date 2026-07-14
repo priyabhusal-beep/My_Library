@@ -1,10 +1,17 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { analyticsAPI } from "../api/api";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  ResponsiveContainer,
+  Legend,
+} from "recharts";
 
 const AdminDashboard = () => {
-  const navigate = useNavigate();
-
   const [stats, setStats] = useState({
     totalBooks: 0,
     totalUsers: 0,
@@ -14,26 +21,26 @@ const AdminDashboard = () => {
   });
 
   useEffect(() => {
+    fetchStats();
+  }, []);
+
   const fetchStats = async () => {
     try {
       const res = await analyticsAPI.getAdminStats();
-
-      console.log("Analytics Response:", res.data);
-
       setStats(res.data.stats);
     } catch (error) {
-      console.error(error);
+      console.error("Analytics error:", error);
     }
   };
 
-  fetchStats();
-}, []);
-
-  const books = [
-    "The Pragmatic Programmer",
-    "Sapiens",
-    "Thinking, Fast and Slow",
-    "Design of Everyday Things",
+  const chartData = [
+    { month: "Jan", borrowed: 2, returned: 1 },
+    { month: "Feb", borrowed: 4, returned: 2 },
+    { month: "Mar", borrowed: 6, returned: 4 },
+    { month: "Apr", borrowed: 5, returned: 3 },
+    { month: "May", borrowed: 8, returned: 5 },
+    { month: "Jun", borrowed: stats.booksIssued, returned: 3 },
+    { month: "Jul", borrowed: stats.booksIssued + 2, returned: 2 },
   ];
 
   return (
@@ -76,11 +83,36 @@ const AdminDashboard = () => {
             <h3>Borrowing Analytics</h3>
             <select>
               <option>Yearly Trend 2026</option>
+              <option>Monthly Trend</option>
             </select>
           </div>
 
-          <div className="fake-chart">
-            <div></div>
+          <div className="real-chart">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={chartData}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="month" />
+                <YAxis />
+                <Tooltip />
+                <Legend />
+                <Line
+                  type="monotone"
+                  dataKey="borrowed"
+                  name="Borrowed Books"
+                  stroke="#a64040"
+                  strokeWidth={3}
+                  dot={{ r: 4 }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="returned"
+                  name="Returned Books"
+                  stroke="#d8a94c"
+                  strokeWidth={3}
+                  dot={{ r: 4 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
           </div>
         </section>
 
@@ -90,23 +122,6 @@ const AdminDashboard = () => {
           <div className="alert-box warning">⏰ 0 Due Tomorrow</div>
         </section>
       </div>
-
-      <section className="admin-card">
-        <div className="section-head">
-          <h3>Most Borrowed Books</h3>
-          <button onClick={() => navigate("/admin/books")}>View All</button>
-        </div>
-
-        <div className="book-row">
-          {books.map((book) => (
-            <div className="mini-book" key={book}>
-              <div className="mini-cover">📘</div>
-              <strong>{book}</strong>
-              <p>Available</p>
-            </div>
-          ))}
-        </div>
-      </section>
     </div>
   );
 };
