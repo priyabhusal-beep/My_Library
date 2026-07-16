@@ -23,15 +23,7 @@ const Dashboard = () => {
   const toastTimerRef = useRef(null);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    fetchBooks();
-
-    return () => {
-      if (toastTimerRef.current) {
-        clearTimeout(toastTimerRef.current);
-      }
-    };
-  }, []);
+  
 
   const fetchBooks = async () => {
     try {
@@ -47,6 +39,15 @@ const Dashboard = () => {
       setBooks([]);
     }
   };
+  useEffect(() => {
+    fetchBooks();
+
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   const clearToastTimer = () => {
     if (toastTimerRef.current) {
