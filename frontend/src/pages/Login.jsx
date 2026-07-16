@@ -181,9 +181,7 @@ const Login = ({ setToken }) => {
             Don’t have an account? <Link to="/signup">Register Now</Link>
           </p>
 
-          <div className="admin-note">
-            Admin: admin@mylibrary.com / admin123
-          </div>
+          
         </div>
       </div>
     </div>
